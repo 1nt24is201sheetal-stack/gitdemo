@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyVoice Mentor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Mock demo functionality
+    function startRecording() {
+      const feedback = document.getElementById("feedback");
+      feedback.innerHTML = `
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg mt-6 text-left">
+          <h3 class="text-xl font-bold text-green-400 mb-2">AI Feedback</h3>
+          <ul class="list-disc ml-6 text-gray-300 space-y-1">
+            <li>✅ Good clarity and confidence in your tone.</li>
+            <li>⚡ Average pace: <span class="font-semibold">162 words/min</span> (slightly fast).</li>
+            <li>❌ Detected 5 filler words (“um”, “uh”). Try reducing them.</li>
+            <li>🎯 Suggestion: Pause for 1–2 seconds between ideas.</li>
+          </ul>
+        </div>
+      `;
+    }
+  </script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+  <!-- Hero Section -->
+  <section class="flex flex-col items-center justify-center text-center min-h-screen px-6">
+    <h1 class="text-5xl font-bold mb-4">PolyVoice Mentor</h1>
+    <p class="text-lg text-gray-300 max-w-2xl mb-6">
+      Your <span class="text-green-400">Real-Time Skill Coach</span> for Public Speaking, Interviews, and Presentations.  
+      Speak, get instant feedback, and grow your communication confidence.
+    </p>
+    <a href="#demo" class="bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-lg shadow-lg transition">Try Demo</a>
+  </section>
+
+  <!-- Features Section -->
+  <section class="bg-gray-800 py-16 px-8 text-center">
+    <h2 class="text-3xl font-semibold mb-10">Why PolyVoice Mentor?</h2>
+    <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      <div class="p-6 bg-gray-700 rounded-2xl shadow">
+        <h3 class="text-xl font-bold mb-3">Real-Time Feedback</h3>
+        <p class="text-gray-300">Instant analysis of your tone, pace, and filler words.</p>
+      </div>
+      <div class="p-6 bg-gray-700 rounded-2xl shadow">
+        <h3 class="text-xl font-bold mb-3">Multi-Language</h3>
+        <p class="text-gray-300">Practice in English, Kannada, and more.</p>
+      </div>
+      <div class="p-6 bg-gray-700 rounded-2xl shadow">
+        <h3 class="text-xl font-bold mb-3">Voice Feedback</h3>
+        <p class="text-gray-300">Get spoken guidance, not just text on screen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="py-20 px-6 text-center">
+    <h2 class="text-3xl font-semibold mb-8">Try It Out</h2>
+    <p class="text-gray-300 mb-6">Select a mode and start recording.</p>
+    <div class="bg-gray-800 p-8 rounded-2xl max-w-md mx-auto shadow-lg">
+      <div class="flex justify-center gap-4 mb-4">
+        <button class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700">Public Speaking</button>
+        <button class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600">Interview</button>
+        <button class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600">Presentation</button>
+      </div>
+      <select class="w-full p-3 mb-4 bg-gray-700 rounded-lg">
+        <option>English</option>
+        <option>Kannada</option>
+        <option>Hindi</option>
+      </select>
+      <button onclick="startRecording()" class="w-full py-3 bg-green-500 hover:bg-green-600 rounded-lg font-bold">Start Recording</button>
+      <div id="feedback"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 py-6 text-center text-gray-400">
+    <p>© 2025 PolyVoice Mentor | Built for Hackathons 🚀</p>
+  </footer>
+
+</body>
+</html>

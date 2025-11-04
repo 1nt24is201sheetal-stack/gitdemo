@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyVoice Mentor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-color: #121212;
+            --primary-text: #E0E0E0;
+            --secondary-text: #B3B3B3;
+            --surface-color: #1E1E1E;
+            --border-color: #2c2c2c;
+            --primary-accent: #1DB954; /* A vibrant green for accents */
+            --hover-accent: #1ED760;
+
+            --status-ready: #FFC107; /* Yellow */
+            --status-listening: #F44336; /* Red */
+            --status-analyzing: #2196F3; /* Blue */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 2rem;
+            background-color: var(--surface-color);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem); /* Responsive font size */
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        header p {
+            font-size: clamp(1rem, 3vw, 1.1rem);
+            color: var(--secondary-text);
+            margin-top: 0;
+        }
+
+        #status-display {
+            margin: 1.5rem 0;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .status.ready {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--status-ready);
+            border: 1px solid var(--status-ready);
+        }
+
+        .status.listening {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--status-listening);
+            border: 1px solid var(--status-listening);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(244, 67, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+        }
+
+        .status.analyzing {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: var(--status-analyzing);
+            border: 1px solid var(--status-analyzing);
+        }
+
+        .context-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--secondary-text);
+            position: relative;
+            user-select: none;
+        }
+
+        .radio-label input[type="radio"] {
+            opacity: 0;
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        .radio-custom {
+            height: 20px;
+            width: 20px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            margin-right: 8px;
+            transition: all 0.2s ease;
+            display: inline-block;
+            position: relative;
+        }
+
+        .radio-custom::after {
+            content: '';
+            position: absolute;
+            display: none;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary-accent);
+        }
+
+        .radio-label input[type="radio"]:checked + .radio-custom {
+            border-color: var(--primary-accent);
+        }
+
+        .radio-label input[type="radio"]:checked + .radio-custom::after {
+            display: block;
+        }
+
+        .radio-label:hover .radio-custom {
+            border-color: var(--hover-accent);
+        }
+        
+        .language-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        select {
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+            max-width: 300px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23B3B3B3' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+
+        select:hover {
+            border-color: var(--hover-accent);
+        }
+
+        .controls {
+            margin-bottom: 1.5rem;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #FFFFFF;
+            background-color: var(--primary-accent);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: var(--hover-accent);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #535353;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .output-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            text-align: left;
+        }
+
+        .transcript-box, .feedback-box {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 100px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            white-space: pre-wrap; /* Allows paragraphs from AI to format correctly */
+        }
+
+        .transcript-box .placeholder {
+            color: var(--secondary-text);
+            font-style: italic;
+        }
+
+        #feedback-display {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="container">
+        <header>
+            <h1>PolyVoice Mentor</h1>
+            <p>Your Real-Time Skill Coach</p>
+        </header>
+
+        <div id="status-display" class="status ready">
+            Ready to Record
+        </div>
+
+        <div class="context-selector">
+            <label class="radio-label">
+                <input type="radio" name="context" value="Public Speaking" checked>
+                <span class="radio-custom"></span>
+                Public Speaking
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="context" value="Job Interview">
+                <span class="radio-custom"></span>
+                Interview
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="context" value="Presentation">
+                <span class="radio-custom"></span>
+                Presentation
+            </label>
+        </div>
+        
+        <div class="language-selector">
+            <select id="language-select">
+                <option value="en-US">English (US)</option>
+                <option value="fr-FR">French</option>
+                <option value="de-DE">German</option>
+                <option value="it-IT">Italian</option>
+                <option value="es-ES">Spanish</option>
+                <option value="ru-RU">Russian</option>
+                <option value="pt-BR">Portuguese</option>
+                <option value="ar-SA">Arabic</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="zh-CN">Chinese (Mandarin)</option>
+                <option value="ja-JP">Japanese</option>
+                <option value="ko-KR">Korean</option>
+                <option value="nl-NL">Dutch</option>
+                <option value="da-DK">Danish</option>
+                <option value="fi-FI">Finnish</option>
+                <option value="no-NO">Norwegian</option>
+                <option value="ro-RO">Romanian</option>
+                <option value="tr-TR">Turkish</option>
+                <option value="id-ID">Indonesian</option>
+                <option value="pl-PL">Polish</option>
+                <option value="mr-IN">Marathi</option>
+                <option value="kn-IN">Kannada</option>
+                <option value="te-IN">Telugu</option>
+                <option value="gu-IN">Gujarati</option>
+                <option value="en-GB">English (UK / Scottish)</option>
+            </select>
+        </div>
+
+        <div class="controls">
+            <button id="start-btn">Start Recording</button>
+            <button id="stop-btn" style="display: none;">Stop & Analyze</button>
+        </div>
+
+        <div class="output-area">
+            <div id="transcript-container" class="transcript-box">
+                <p class="placeholder">Your live transcript will appear here...</p>
+            </div>
+            <div id="feedback-display" class="feedback-box">
+                <!-- Analysis results will be displayed here -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // --- CONFIGURATION ---
+        // IMPORTANT: You can add your Gemini API key here to avoid the prompt.
+        let GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+        const MURF_API_KEY = 'ap2_201b9d3c-4034-4c37-9650-50d11b412faf';
+        const FILLER_WORDS = ['um', 'uh', 'ah', 'er', 'like', 'so', 'right', 'you know', 'i mean', 'actually'];
+
+        const languageToVoiceMap = {
+            'en-US': 'en-US-natalie', 'fr-FR': 'fr-FR-antoine', 'de-DE': 'de-DE-klaus', 'it-IT': 'it-IT-gianni', 'es-ES': 'es-ES-antonio', 'ru-RU': 'ru-RU-pavel', 'pt-BR': 'pt-BR-antonio', 'ar-SA': 'ar-XA-fatimah', 'hi-IN': 'hi-IN-aisha', 'ta-IN': 'ta-IN-srinivasan', 'zh-CN': 'zh-CN-lirong', 'ja-JP': 'ja-JP-nanami', 'ko-KR': 'ko-KR-seoyeon', 'nl-NL': 'nl-NL-femke', 'da-DK': 'da-DK-christel', 'fi-FI': 'fi-FI-harri', 'no-NO': 'no-NO-finn', 'ro-RO': 'ro-RO-andrei', 'tr-TR': 'tr-TR-filiz', 'id-ID': 'id-ID-gadang', 'pl-PL': 'pl-PL-agnieszka', 'mr-IN': 'en-IN-isha', 'kn-IN': 'en-IN-isha', 'te-IN': 'en-IN-isha', 'gu-IN': 'en-IN-isha', 'en-GB': 'en-GB-sonia'
+        };
+
+        const languageCodeToName = {
+            'en-US': 'English (US)', 'fr-FR': 'French', 'de-DE': 'German', 'it-IT': 'Italian', 'es-ES': 'Spanish', 'ru-RU': 'Russian', 'pt-BR': 'Portuguese', 'ar-SA': 'Arabic', 'hi-IN': 'Hindi', 'ta-IN': 'Tamil', 'zh-CN': 'Chinese (Mandarin)', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'nl-NL': 'Dutch', 'da-DK': 'Danish', 'fi-FI': 'Finnish', 'no-NO': 'Norwegian', 'ro-RO': 'Romanian', 'tr-TR': 'Turkish', 'id-ID': 'Indonesian', 'pl-PL': 'Polish', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada', 'te-IN': 'Telugu', 'gu-IN': 'Gujarati', 'en-GB': 'English (UK / Scottish)'
+        };
+
+        // --- DOM ELEMENT REFERENCES ---
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const statusDisplay = document.getElementById('status-display');
+        const transcriptContainer = document.getElementById('transcript-container');
+        const feedbackDisplay = document.getElementById('feedback-display');
+        const languageSelect = document.getElementById('language-select');
+
+        // --- WEB SPEECH API SETUP ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+        } else {
+            statusDisplay.textContent = "Sorry, your browser doesn't support the Web Speech API.";
+            startBtn.disabled = true;
+        }
+
+        // --- STATE MANAGEMENT ---
+        let finalTranscript = '';
+        let recordingStartTime = 0;
+
+        // --- CORE FUNCTIONS ---
+        function updateStatus(state, text) {
+            statusDisplay.className = status ${state};
+            statusDisplay.textContent = text;
+        }
+
+        function resetUI() {
+            finalTranscript = '';
+            recordingStartTime = 0;
+            transcriptContainer.innerHTML = '<p class="placeholder">Your live transcript will appear here...</p>';
+            feedbackDisplay.innerHTML = '';
+            stopBtn.style.display = 'none';
+            stopBtn.disabled = false;
+            startBtn.style.display = 'inline-block';
+            startBtn.disabled = false;
+            updateStatus('ready', 'Ready to Record');
+        }
+
+        function calculateWPM(transcript, durationSeconds) {
+            if (durationSeconds === 0) return 0;
+            const wordCount = transcript.trim().split(/\s+/).filter(word => word).length;
+            return (wordCount / durationSeconds) * 60;
+        }
+
+        function countFillerWords(transcript) {
+            const words = transcript.toLowerCase().split(/\s+/);
+            let count = 0;
+            words.forEach(word => {
+                if (FILLER_WORDS.includes(word.replace(/[.,?!]/g, ''))) {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function resetForNewRecording() {
+            updateStatus('ready', 'Analysis complete. Ready to record again.');
+            stopBtn.style.display = 'none';
+            stopBtn.disabled = false;
+            startBtn.style.display = 'inline-block';
+            startBtn.disabled = false;
+        }
+        
+        /**
+         * Gets the Gemini API key, prompting the user if necessary for local development.
+         */
+        function getApiKey() {
+            if (GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+                let key = sessionStorage.getItem('geminiApiKey');
+                if (!key) {
+                    key = prompt("Please enter your Gemini API key to enable AI feedback for local testing:", "");
+                    if (key) {
+                        sessionStorage.setItem('geminiApiKey', key);
+                    }
+                }
+                return key;
+            }
+            return GEMINI_API_KEY;
+        }
+
+
+        /**
+         * Generates feedback using the Gemini AI.
+         */
+        async function getAIFeedback(context, transcript, wpm, fillerWordCount, languageCode) {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                return "Error: Gemini API key not provided. Please provide a key to enable AI feedback.";
+            }
+
+            const languageName = languageCodeToName[languageCode] || 'English';
+            const API_URL = https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey};
+
+            const systemPrompt = `You are PolyVoice Mentor, an expert speech coach. Your entire response MUST be in ${languageName}.
+
+You will receive a transcript from a user practicing for a '${context}' session, along with some metrics.
+
+*USER'S DATA:*
+- *Context:* ${context}
+- *Transcript:* "${transcript}"
+- *Words Per Minute (WPM):* ${wpm.toFixed(0)}
+- *Filler Word Count:* ${fillerWordCount}
+
+*YOUR TASK (in ${languageName}):*
+Provide a two-part response.
+
+*Part 1: Constructive Feedback*
+In the first paragraph, provide concise, constructive, and encouraging feedback. Analyze their performance based on the transcript and metrics, keeping the context in mind. Discuss their pace (WPM), use of filler words, and the clarity/content of their message. Provide one actionable recommendation.
+
+*Part 2: Improved Example*
+In the second paragraph, rewrite the user's original transcript. Apply your recommendations to show them a better way to phrase their message. This improved version should sound more confident, clear, and impactful for the specified '${context}'. Make it a direct example they can learn from.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: systemPrompt }] }]
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const errorBody = await response.json();
+                    throw new Error(errorBody.error.message);
+                }
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                return text || Sorry, I couldn't generate feedback in ${languageName}. The AI response was empty.;
+            } catch (error) {
+                console.error("Failed to get AI feedback:", error);
+                return Sorry, I couldn't generate AI feedback. Error: ${error.message};
+            }
+        }
+
+        /**
+         * Generates synthesized audio feedback using the Murf.ai API.
+         */
+        async function getMurfAudio(text, languageCode) {
+            const API_URL = 'https://api.murf.ai/v1/speech/synthesize';
+            const voiceId = languageToVoiceMap[languageCode] || 'en-US-natalie';
+
+            const payload = {
+                text: text, voice: voiceId, format: 'mp3', quality: 'high', style: 'conversational'
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Authorization': MURF_API_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorBody = await response.json();
+                    throw new Error(Murf API Error: ${response.status} - ${errorBody.message || response.statusText});
+                }
+
+                const data = await response.json();
+                if (data.audioUrl) {
+                    const audio = new Audio(data.audioUrl);
+                    audio.play();
+                    audio.onended = resetForNewRecording;
+                    audio.onerror = () => {
+                        console.error("Could not play the audio file.");
+                        feedbackDisplay.textContent += \n(Could not play audio feedback.);
+                        resetForNewRecording();
+                    };
+                } else {
+                    throw new Error("Murf API did not return an audio URL.");
+                }
+
+            } catch (error) {
+                console.error("Failed to get audio feedback:", error);
+                let errorMessage = \n(Could not generate audio: ${error.message}.;
+                if (error instanceof TypeError) {
+                    errorMessage += ' This may be due to a network or browser security (CORS) issue.)';
+                } else {
+                    errorMessage += ')';
+                }
+                feedbackDisplay.textContent += errorMessage;
+                setTimeout(resetForNewRecording, 5000);
+            }
+        }
+
+        // --- EVENT HANDLERS ---
+        function handleStart() {
+            if (recognition) {
+                try {
+                    resetUI();
+                    recognition.lang = languageSelect.value;
+                    recognition.start();
+                    recordingStartTime = Date.now();
+                    startBtn.style.display = 'none';
+                    stopBtn.style.display = 'inline-block';
+                } catch(e) {
+                     console.error("Recognition could not start: ", e);
+                     updateStatus('ready', e.name === 'NotAllowedError' ? 'Error: Microphone access was denied.' : 'Error: Could not start microphone.');
+                }
+            }
+        }
+
+        function handleStop() {
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        // --- SPEECH RECOGNITION EVENT LISTENERS ---
+        if (recognition) {
+            recognition.onstart = () => updateStatus('listening', 'Listening... Speak now.');
+
+            recognition.onresult = (event) => {
+                let interim_transcript = '';
+                let final_transcript_agg = '';
+                for (let i = 0; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        final_transcript_agg += event.results[i][0].transcript;
+                    } else {
+                        interim_transcript += event.results[i][0].transcript;
+                    }
+                }
+                finalTranscript = final_transcript_agg;
+                transcriptContainer.innerHTML = <p>${finalTranscript}<span style="color: #999;">${interim_transcript}</span></p>;
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech Recognition Error:", event.error);
+                let msg = Error: ${event.error}. Please try again.;
+                if (event.error === 'no-speech') msg = 'No speech detected. Please try again.';
+                if (event.error === 'network') msg = 'A network error occurred. Please check your connection.';
+                if (event.error === 'not-allowed') msg = 'Microphone access was denied. Please allow it in settings.';
+                updateStatus('ready', msg);
+                startBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+                recordingStartTime = 0;
+            };
+            
+            recognition.onend = async () => {
+                if (recordingStartTime === 0) return;
+
+                const durationSeconds = (Date.now() - recordingStartTime) / 1000;
+                stopBtn.disabled = true;
+                updateStatus('analyzing', 'Analyzing your speech...');
+            
+                if (!finalTranscript.trim()) {
+                    feedbackDisplay.innerHTML = '<p>No speech was detected. Please try again.</p>';
+                    setTimeout(resetForNewRecording, 3000);
+                    return;
+                }
+
+                const wpm = calculateWPM(finalTranscript, durationSeconds);
+                const fillerWordCount = countFillerWords(finalTranscript);
+                const selectedContext = document.querySelector('input[name="context"]:checked').value;
+                const selectedLanguage = languageSelect.value;
+                
+                updateStatus('analyzing', 'Getting AI feedback...');
+                const feedbackText = await getAIFeedback(selectedContext, finalTranscript, wpm, fillerWordCount, selectedLanguage);
+                
+                feedbackDisplay.textContent = feedbackText;
+                await getMurfAudio(feedbackText, selectedLanguage);
+                
+                recordingStartTime = 0;
+            };
+        }
+
+        // --- MAIN EVENT LISTENERS ---
+        startBtn.addEventListener('click', handleStart);
+        stopBtn.addEventListener('click', handleStop);
+        window.addEventListener('load', resetUI);
+    </script>
+</body>
+</html>
